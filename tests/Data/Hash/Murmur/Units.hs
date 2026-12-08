@@ -1,7 +1,7 @@
 module Data.Hash.Murmur.Units (tests) where
 
-import qualified Data.ByteString.Base16 as B16 (decodeBase16Lenient)
-import qualified Data.ByteString.Char8 as C (pack)
+import qualified Data.ByteString as B (ByteString, pack)
+import Data.Char (digitToInt)
 import Data.Hash.Murmur (murmur3)
 import Data.Word (Word32)
 import Test.Framework (Test, testGroup)
@@ -25,7 +25,17 @@ assertTestVector :: TestVector -> Assertion
 assertTestVector (expected, seed, str) =
   assertBool "    > MurmurHash3 " $ result == expected
   where
-    result = murmur3 seed (B16.decodeBase16Lenient $ C.pack str)
+    result = murmur3 seed (hexBytes str)
+
+-- | The bytes of the hex of a test vector. A character that is not a hex
+-- digit, or an odd number of digits, is a mistake in this file, so it stops
+-- the test with an error rather than being skipped.
+hexBytes :: String -> B.ByteString
+hexBytes = B.pack . pairs
+  where
+    pairs (high : low : rest) = fromIntegral (digitToInt high * 16 + digitToInt low) : pairs rest
+    pairs [] = []
+    pairs [_] = error "hexBytes: an odd number of hex digits"
 
 testVectors :: [TestVector]
 testVectors =

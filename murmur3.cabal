@@ -51,7 +51,6 @@ test-suite test-murmur3
       HUnit
     , QuickCheck
     , base >=4.6 && <5
-    , base16
     , bytestring
     , cereal >=0.5.1
     , murmur3

@@ -26,7 +26,6 @@ tests:
     main: Main.hs
     dependencies:
       - murmur3
-      - base16
       - bytestring
       - HUnit
       - QuickCheck

@@ -11,6 +11,11 @@ and the tags of each release.
 ## [Unreleased]
 
 ### Changed
+- The test suite no longer depends on `base16`: it reads the hex of its
+  test vectors with a few lines of its own, which stop with an error on a
+  character that is not a hex digit, where the lenient decoder of `base16`
+  skipped it. The library is unchanged. `base16` is not packaged by the
+  Linux distributions, and nothing else of this package needed it.
 - CI builds and tests every change with Stack, against the C libraries of
   Ubuntu and with Nix, and builds the Haddock documentation. It runs through
   the workflow that the Haskell packages of jprupp share in
