@@ -49,12 +49,10 @@ test-suite test-murmur3
       tests
   build-depends:
       HUnit
-    , QuickCheck
     , base >=4.6 && <5
     , bytestring
     , cereal >=0.5.1
     , murmur3
     , test-framework
     , test-framework-hunit
-    , test-framework-quickcheck2
   default-language: Haskell2010

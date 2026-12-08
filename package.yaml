@@ -28,7 +28,5 @@ tests:
       - murmur3
       - bytestring
       - HUnit
-      - QuickCheck
       - test-framework
       - test-framework-hunit
-      - test-framework-quickcheck2

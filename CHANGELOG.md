@@ -16,6 +16,11 @@ and the tags of each release.
   character that is not a hex digit, where the lenient decoder of `base16`
   skipped it. The library is unchanged. `base16` is not packaged by the
   Linux distributions, and nothing else of this package needed it.
+- The test suite no longer names QuickCheck and test-framework-quickcheck2,
+  which no test used: it has no property, only the 14 fixed vectors of
+  Bitcoin Core's `hash_tests.cpp`, which reach every length of the tail
+  (0 to 3 bytes) and the constant 0xFBA4C795 of the Bloom filters of
+  BIP 37. There was no duplicate to remove.
 - CI builds and tests every change with Stack, against the C libraries of
   Ubuntu and with Nix, and builds the Haddock documentation. It runs through
   the workflow that the Haskell packages of jprupp share in
