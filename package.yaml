@@ -21,12 +21,10 @@ dependencies:
 library:
   exposed-modules: Data.Hash.Murmur
 tests:
-  test-murmur3:
-    source-dirs: tests
-    main: Main.hs
+  spec:
+    main: Spec.hs
+    source-dirs: test
     dependencies:
       - murmur3
       - bytestring
-      - HUnit
-      - test-framework
-      - test-framework-hunit
+      - hspec

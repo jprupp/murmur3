@@ -1,31 +1,23 @@
-module Data.Hash.Murmur.Units (tests) where
+module Main (main) where
 
-import qualified Data.ByteString as B (ByteString, pack)
+import qualified Data.ByteString as B
 import Data.Char (digitToInt)
 import Data.Hash.Murmur (murmur3)
 import Data.Word (Word32)
-import Test.Framework (Test, testGroup)
-import Test.Framework.Providers.HUnit (testCase)
-import Test.HUnit (Assertion, assertBool)
+import Test.Hspec
 
+-- | The expected hash, the seed and the hex of the data.
 type TestVector = (Word32, Word32, String)
 
-tests :: [Test]
-tests =
-  [ testGroup
-      "MurmurHash3"
-      (map buildTest $ zip testVectors [0 ..])
-  ]
+main :: IO ()
+main = hspec $
+  describe "MurmurHash3" $
+    mapM_ vectorSpec (zip [0 :: Int ..] testVectors)
 
-buildTest :: (TestVector, Int) -> Test.Framework.Test
-buildTest (v, i) =
-  testCase ("MurmurHash3 test vector " ++ show i) $ assertTestVector v
-
-assertTestVector :: TestVector -> Assertion
-assertTestVector (expected, seed, str) =
-  assertBool "    > MurmurHash3 " $ result == expected
-  where
-    result = murmur3 seed (hexBytes str)
+vectorSpec :: (Int, TestVector) -> Spec
+vectorSpec (i, (expected, seed, str)) =
+  it ("hashes test vector " ++ show i) $
+    murmur3 seed (hexBytes str) `shouldBe` expected
 
 -- | The bytes of the hex of a test vector. A character that is not a hex
 -- digit, or an odd number of digits, is a mistake in this file, so it stops

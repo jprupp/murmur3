@@ -27,3 +27,5 @@ TAGS
 *.swp
 cabal.config
 
+.haskell-dev/
+.stack-work-docs/

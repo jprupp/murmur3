@@ -136,6 +136,15 @@ check-stack-paths          # refuse local paths in stack.yaml
 haskell-release --dry-run  # build, test and pack a release without publishing
 ```
 
+**With Nix.** `haskell-dev test --nix` builds the tests from `flake.nix` with
+`nix build` and runs them; `haskell-dev docs --nix` builds and checks the
+pages of the output `docs`. The flake takes
+GHC and the libraries from the nixpkgs of haskoin-store's flake. Nix builds
+only the files that git knows: `git add -N` a new module first. The
+project's binary cache, which `flake.nix` names, serves only a machine that
+trusts it (haskoin-store's `docs/nix.md`, "The binary cache for
+development").
+
 Changes are described in [CHANGELOG.md](CHANGELOG.md). Contributions are
 welcome as pull requests on GitHub.
 

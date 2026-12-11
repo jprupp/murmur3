@@ -10,7 +10,15 @@ and the tags of each release.
 
 ## [Unreleased]
 
+### Added
+
+- `flake.nix`, for the tests and the documentation with Nix: the outputs
+  `dev-tests`, `release-tests` and `docs` that `haskell-dev --nix` builds.
+
 ### Changed
+- The test suite is an hspec suite named `spec` (`test/Spec.hs`), with the
+  same 14 test vectors, and no longer needs HUnit and test-framework:
+  `haskell-dev test` runs only a suite of that kind.
 - The test suite no longer depends on `base16`: it reads the hex of its
   test vectors with a few lines of its own, which stop with an error on a
   character that is not a hex digit, where the lenient decoder of `base16`
