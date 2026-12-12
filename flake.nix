@@ -32,10 +32,10 @@
               revised = revision: cabal: hl.overrideCabal { inherit revision; editedCabalFile = cabal; };
               c = { };
             in {
-              # Tests off: they run outside Nix (haskell-dev). The source
-              # is only what the build reads, so that a change of the
-              # README builds nothing.
-              murmur3 = hl.dontCheck (final.callCabal2nix "murmur3" librarySource c);
+              # Nix runs the tests of the package in its build (doCheck, the
+              # default of nixpkgs). The source is only what the build and the
+              # tests read, so that a change of the README builds nothing.
+              murmur3 = final.callCabal2nix "murmur3" testSource c;
             };
           librarySource = lib.fileset.toSource {
             root = ./.;
@@ -70,8 +70,11 @@
             default = hs.murmur3;
             inherit (dev) dev-tests release-tests docs;
           };
+          # `nix flake check` builds the package, so it runs the tests
+          checks.default = hs.murmur3;
         });
     in {
       packages = lib.mapAttrs (_: s: s.packages) perSystem;
+      checks = lib.mapAttrs (_: s: s.checks) perSystem;
     };
 }
