@@ -4,57 +4,18 @@
 [![CI](https://github.com/jprupp/murmur3/actions/workflows/ci.yml/badge.svg)](https://github.com/jprupp/murmur3/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jprupp/murmur3/blob/master/LICENSE)
 
-MurmurHash3 in pure Haskell: the 32-bit x86 variant, as Austin Appleby's
-reference implementation in [SMHasher][smhasher] computes it, of a strict
-`ByteString` with a seed. It is the hash of the Bloom filters of Bitcoin
-(BIP 37), which [haskoin-core](https://github.com/jprupp/haskoin-core) builds
-with it.
+MurmurHash3 in pure Haskell: the 32-bit x86 variant, giving the same hashes as
+Austin Appleby's [reference implementation][smhasher]. It is the hash of
+Bitcoin's Bloom filters (BIP 37), which
+[haskoin-core](https://github.com/jprupp/haskoin-core) uses it for.
 
-- [API documentation](https://hackage.haskell.org/package/murmur3)
-- [Changelog](https://github.com/jprupp/murmur3/blob/master/CHANGELOG.md)
-- [Report a bug](https://github.com/jprupp/murmur3/issues)
+Read this if you need MurmurHash3 exactly, to agree with another program that
+uses it. If you only need some fast hash, use any hash you like.
 
-## Contents
+Links: [API documentation](https://hackage.haskell.org/package/murmur3),
+[changelog](CHANGELOG.md), [bug reports](https://github.com/jprupp/murmur3/issues).
 
-- [Why murmur3](#why-murmur3)
-- [Design](#design)
-- [Installation](#installation)
-- [Quick start](#quick-start)
-- [Bloom filters](#bloom-filters)
-- [What it is not](#what-it-is-not)
-- [Testing](#testing)
-- [Building and testing](#building-and-testing)
-- [Development](#development)
-- [License](#license)
-
-## Why murmur3
-
-A hash table, a Bloom filter or a sharding scheme needs a hash that is fast,
-spreads its input evenly over the output, and gives the same answer on every
-machine. MurmurHash3 is such a hash, and a common one. When a program has to
-agree with another that uses it, such as a Bitcoin node checking a Bloom
-filter, it needs MurmurHash3 exactly, not a hash like it.
-
-This package gives that one function, with no C code to build and no
-dependencies past `bytestring` and `cereal`. It follows the reference
-implementation step by step, so that it gives the reference's answers.
-
-## Design
-
-- **The x86_32 variant only.** MurmurHash3 comes in three variants, x86_32,
-  x86_128 and x64_128, which give different hashes. Bitcoin, and most
-  protocols that name a 32-bit MurmurHash3, mean x86_32, and this package is
-  that one.
-- **The same answer on every machine.** The reference reads each block of four
-  bytes in the byte order of the machine, so a big-endian machine gets other
-  hashes. This package reads them little-endian everywhere, which is what the
-  reference gives on x86 and ARM, and what protocols specify.
-- **Strict input.** The whole input is in memory: the hash mixes in its
-  length in its last step. Hash a lazy `ByteString` with `toStrict` first.
-- **Strict computation.** The blocks are folded with a strict left fold, so a
-  long input does not build up thunks.
-
-## Installation
+## Install
 
 Add it to the dependencies of your package:
 
@@ -63,11 +24,11 @@ dependencies:
   - murmur3 >= 1.0.6
 ```
 
-It builds with Stack and Cabal, on any platform that GHC supports.
+It has no C code, and depends only on `bytestring` and `cereal`.
 
-## Quick start
+## Use
 
-`murmur3` takes the seed and the bytes, and gives the hash:
+`murmur3 seed bytes` gives the hash of a strict `ByteString`:
 
 ```haskell
 import Data.Hash.Murmur (murmur3)
@@ -76,101 +37,86 @@ import Text.Printf (printf)
 
 main :: IO ()
 main = do
-  printf "0x%08x\n" (murmur3 0 (C.pack "hello"))
-  printf "0x%08x\n" (murmur3 1 (C.pack "hello"))
+  printf "0x%08x\n" (murmur3 0 (C.pack "hello"))  -- 0x248bfa47
+  printf "0x%08x\n" (murmur3 1 (C.pack "hello"))  -- 0xbb4abcad
 ```
 
-It prints `0x248bfa47` and `0xbb4abcad`. Another seed gives another hash of
-the same bytes: a seed picks one hash function of a family, which is what a
-Bloom filter needs several of.
+The seed picks one hash function out of a family: other seeds give unrelated
+hashes of the same bytes.
 
 ## Bloom filters
 
-A Bloom filter of Bitcoin (BIP 37) sets, for each item, one bit for each of
-its hash functions. Hash function `i` of a filter is MurmurHash3 with the seed
-`i * 0xFBA4C795 + tweak`, where the tweak is a number that the filter's owner
-picks, and the bit is the hash modulo the number of bits of the filter:
+A Bloom filter needs several hash functions. In BIP 37, hash function `i` is
+MurmurHash3 with the seed `i * 0xFBA4C795 + tweak` (a number that the filter's
+owner picks, wrapping around at 2^32). The bit it sets is the hash modulo the
+number of bits of the filter:
 
 ```haskell
 import Data.ByteString (ByteString)
 import Data.Hash.Murmur (murmur3)
 import Data.Word (Word32)
 
--- | The bit that hash function i of a filter of so many bytes sets for an
--- item. The seed wraps around at 2^32, as BIP 37 says.
+-- | The bit that hash function i of a filter of so many bytes sets for an item.
 bloomBit :: Word32 -> Word32 -> Int -> ByteString -> Word32
-bloomBit tweak i bytes item = murmur3 (i * 0xFBA4C795 + tweak) item `mod` (fromIntegral bytes * 8)
+bloomBit tweak i bytes item =
+  murmur3 (i * 0xFBA4C795 + tweak) item `mod` (fromIntegral bytes * 8)
 ```
 
-`Haskoin.Network.Bloom` in haskoin-core computes it the same way.
+## Design
 
-## What it is not
+- **x86_32 only.** MurmurHash3 has three variants (x86_32, x86_128, x64_128)
+  with different hashes. Bitcoin, and most protocols that name a 32-bit
+  MurmurHash3, mean x86_32. The 128-bit variants are not here.
+- **The same hash on every machine.** The reference reads each block of four
+  bytes in the machine's byte order. This package reads them little-endian
+  everywhere, as the reference does on x86 and ARM and as protocols specify.
+- **Strict, whole input.** The hash mixes in the length of the input in its
+  last step, so there is no incremental interface. Use `toStrict` on a lazy
+  `ByteString`.
+- **Follows the reference step by step**, with the same constants, so you can
+  read the two side by side.
 
-- **Not a cryptographic hash.** Collisions are easy to make on purpose, and a
-  seed does not keep them out of reach. Where an attacker chooses the input
-  and gains from collisions, as in a hash table that a server fills from
-  requests, use SipHash or a cryptographic hash such as SHA-256.
-- **Not x64_128.** The 128-bit variants are not here.
-- **Not incremental.** The input comes in one piece; there is no interface to
-  feed it in parts.
+## Not for security
 
-## Testing
+MurmurHash3 is not a cryptographic hash: collisions are easy to make on
+purpose, whatever the seed. Where an attacker picks the input, as in a hash
+table that a server fills from requests, use SipHash or SHA-256.
 
-The tests check the hash of every length of input from none to nine bytes,
-and of the empty and one-byte inputs with other seeds, against the hashes of
-the reference implementation. See [Building and testing](#building-and-testing)
-for how to run them.
+## Develop
 
-## Building and testing
-
-Nix is the builder for everyday work, chosen in `haskell-dev.toml`. Stack and
-Cabal work too, and are tested before a release.
-
-**With Nix.**
+Nix is the everyday builder (`haskell-dev.toml` says so); Stack and Cabal work
+too.
 
 ```sh
-nix build             # murmur3: builds the library and runs its tests
-nix flake check       # the same, as the flake's check
-nix develop           # a shell: GHC with every dependency, cabal-install, hpack
-nix develop -c cabal test      # build and test with Cabal in it, offline
+nix develop                    # a shell with GHC, the dependencies, cabal-install and hpack
+nix develop -c cabal test      # build and test with Cabal
 nix develop -c cabal haddock   # the Haddock pages
+nix build                      # the library, with its tests run in Nix's sandbox
+stack test                     # with Stack, on the snapshot of stack.yaml
 ```
 
-`nix build` builds the library and runs its test suite in Nix's sandbox
-(nixpkgs' default `doCheck`): a failing test fails the build. To use the package
-from another flake, add `inputs.murmur3.url = "github:jprupp/murmur3";` and take
-`murmur3.packages.${system}.default`. `flake.nix` names the project's binary
-cache, `https://packages.haskoin.com/nix`; Nix uses it only for a user it
-trusts, or with `--accept-flake-config`. Nix sees only the files that git knows:
-`git add -N` a new file before a build.
+`nix build` and `nix flake check` run the tests; to use the package from
+another flake, take `murmur3.packages.${system}.default` of
+`github:jprupp/murmur3`. Nix sees only files that git knows: `git add -N` a
+new file before building. The project's binary cache is
+`https://packages.haskoin.com/nix`; Nix uses it for a trusted user or with
+`--accept-flake-config`.
 
-**With Stack.** `stack build` and `stack test`, on the snapshot of `stack.yaml`.
+The tests check the 14 vectors of Bitcoin Core's `hash_tests.cpp`: inputs of
+0 to 9 bytes, with several seeds, which reach every length of the tail.
 
-**With Cabal.** `cabal build` and `cabal test`: the `.cabal` file is in the
-repository (generated from `package.yaml` by hpack).
-
-**The project's own checks** run on Nix, because `haskell-dev.toml` says
-`builder = "nix"`: `haskell-dev test` and `haskell-dev docs` of
-[haskell-dev](https://github.com/jprupp/tools) build with Cabal in the flake's
-development shell (`nix develop`), compiling only what changed, run the tests
-and check the comments. `--stack` or `--cabal` on the command line runs them
-with Stack or Cabal instead.
-
-## Development
-
-CI builds and tests every change once, with Stack against the libraries of
-Ubuntu, and builds the Haddock pages, through the workflow that the Haskell packages of jprupp share.
-That workflow and the scripts below are in
-[jprupp/tools](https://github.com/jprupp/tools):
+Tools from [jprupp/tools](https://github.com/jprupp/tools):
 
 ```sh
+haskell-dev test           # tests, with the builder of haskell-dev.toml
+haskell-dev docs           # build the Haddock pages and check the comments
 haskell-format             # format every Haskell file with ormolu
-check-stack-paths          # refuse local paths in stack.yaml
 haskell-release --dry-run  # build, test and pack a release without publishing
 ```
 
-Changes are described in [CHANGELOG.md](CHANGELOG.md). Contributions are
-welcome as pull requests on GitHub.
+CI builds and tests every change once with Stack against the libraries of
+Ubuntu, through the workflow shared by jprupp's Haskell packages. Pull
+requests are welcome.
 
 ## License
 

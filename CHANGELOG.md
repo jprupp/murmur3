@@ -13,49 +13,30 @@ and the tags of each release.
 
 ### Added
 
-- `flake.nix`, for the tests and the documentation with Nix: the package,
-  whose build runs the tests, and a development shell (`nix develop`), in
-  which `haskell-dev --nix` runs Cabal without Hackage.
-- This changelog.
-- A README like those of the Haskoin packages: what the hash is for, its
-  design, examples that print the reference's hashes, its use in Bitcoin's
-  Bloom filters, what it is not, and how it is tested and developed.
-- Haddock like that of the Haskoin packages: a module header with the
-  purpose of the hash, its design and when not to use it, and examples on
-  `murmur3` that give the reference's hashes, Bitcoin's Bloom filter seeds
-  among them. The steps of the code say what each does.
+- `flake.nix`: the package (its build runs the tests) and a development shell
+  (`nix develop`) for Cabal without Hackage.
+- This changelog, and a README and Haddock that give the purpose of the hash,
+  its design, examples with the reference's hashes, its use in Bitcoin's Bloom
+  filters and when not to use it.
 
 ### Changed
 
-- The boilerplate `Setup.hs` is gone (the build type is Simple), and `.gitignore`
-  lists only what this build produces.
-- `cereal` is a dependency of the library only, no longer of the test suite,
-  which does not use it. The old Travis CI configuration is gone: CI runs on
-  GitHub Actions.
-- The test suite is an hspec suite named `spec` (`test/Spec.hs`), with the
-  same 14 test vectors, and no longer needs HUnit and test-framework:
-  `haskell-dev test` runs only a suite of that kind.
-- The test suite no longer depends on `base16`: it reads the hex of its
-  test vectors with a few lines of its own, which stop with an error on a
-  character that is not a hex digit, where the lenient decoder of `base16`
-  skipped it. The library is unchanged. `base16` is not packaged by the
-  Linux distributions, and nothing else of this package needed it.
-- The test suite no longer names QuickCheck and test-framework-quickcheck2,
-  which no test used: it has no property, only the 14 fixed vectors of
-  Bitcoin Core's `hash_tests.cpp`, which reach every length of the tail
-  (0 to 3 bytes) and the constant 0xFBA4C795 of the Bloom filters of
-  BIP 37.
-- CI builds and tests every change once, with Stack against the C libraries
-  of Ubuntu, and builds the Haddock documentation. It runs through
-  the workflow that the Haskell packages of jprupp share in
-  [jprupp/tools](https://github.com/jprupp/tools).
-- The code and the tests are formatted with ormolu (`haskell-format`).
-- The description in `package.yaml` keeps its line breaks, so that the
-  generated Cabal file has no line of 120 columns or more.
-- The links to the reference implementation point to SMHasher on GitHub,
-  since Google Code is gone, and the homepage, bug tracker and source
-  repository of the package are those of jprupp/murmur3, where the
-  repository lives now.
+- `Setup.hs` is gone (the build type is Simple); `.gitignore` lists only what
+  this build produces.
+- `cereal` is a dependency of the library only.
+- The test suite is an hspec suite named `spec` (`test/Spec.hs`) with the same
+  14 vectors of Bitcoin Core's `hash_tests.cpp`. It no longer needs HUnit,
+  test-framework, QuickCheck or `base16`: it decodes its hex with a few lines
+  of its own that stop with an error on a character that is not a hex digit.
+  The library is unchanged.
+- The Travis configuration is gone. CI runs on GitHub Actions: it builds and
+  tests every change once with Stack and builds the Haddock pages, through the
+  workflow shared in [jprupp/tools](https://github.com/jprupp/tools).
+- The code is formatted with ormolu (`haskell-format`).
+- The description in `package.yaml` keeps its line breaks, so that the Cabal
+  file has no line of 120 columns or more.
+- The links to the reference implementation point to SMHasher on GitHub, and
+  the homepage, bug tracker and repository are those of jprupp/murmur3.
 
 ## [1.0.6] - 2025-05-09
 
