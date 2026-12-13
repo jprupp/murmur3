@@ -23,6 +23,7 @@ with it.
 - [Bloom filters](#bloom-filters)
 - [What it is not](#what-it-is-not)
 - [Testing](#testing)
+- [Building and testing](#building-and-testing)
 - [Development](#development)
 - [License](#license)
 
@@ -117,11 +118,8 @@ bloomBit tweak i bytes item = murmur3 (i * 0xFBA4C795 + tweak) item `mod` (fromI
 
 The tests check the hash of every length of input from none to nine bytes,
 and of the empty and one-byte inputs with other seeds, against the hashes of
-the reference implementation:
-
-```sh
-stack test
-```
+the reference implementation. See [Building and testing](#building-and-testing)
+for how to run them.
 
 ## Building and testing
 

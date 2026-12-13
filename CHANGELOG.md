@@ -17,6 +17,10 @@ and the tags of each release.
   which `haskell-dev --nix` runs Cabal without Hackage.
 
 ### Changed
+
+- `cereal` is a dependency of the library only, no longer of the test suite,
+  which does not use it. The old Travis CI configuration is gone: CI runs on
+  GitHub Actions.
 - The test suite is an hspec suite named `spec` (`test/Spec.hs`), with the
   same 14 test vectors, and no longer needs HUnit and test-framework:
   `haskell-dev test` runs only a suite of that kind.
