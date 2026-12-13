@@ -6,8 +6,8 @@
 
 MurmurHash3 in pure Haskell: the 32-bit x86 variant, giving the same hashes as
 Austin Appleby's [reference implementation][smhasher]. It is the hash of
-Bitcoin's Bloom filters (BIP 37), which
-[haskoin-core](https://github.com/jprupp/haskoin-core) uses it for.
+Bitcoin's Bloom filters (BIP 37), and
+[haskoin-core](https://github.com/jprupp/haskoin-core) uses it for them.
 
 Read this if you need MurmurHash3 exactly, to agree with another program that
 uses it. If you only need some fast hash, use any hash you like.
@@ -47,8 +47,8 @@ hashes of the same bytes.
 ## Bloom filters
 
 A Bloom filter needs several hash functions. In BIP 37, hash function `i` is
-MurmurHash3 with the seed `i * 0xFBA4C795 + tweak` (a number that the filter's
-owner picks, wrapping around at 2^32). The bit it sets is the hash modulo the
+MurmurHash3 with the seed `i * 0xFBA4C795 + tweak`, wrapping around at 2^32,
+where the tweak is a number that the filter's owner picks. The bit it sets is the hash modulo the
 number of bits of the filter:
 
 ```haskell

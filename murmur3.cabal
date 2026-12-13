@@ -8,8 +8,8 @@ name:           murmur3
 version:        1.0.6
 synopsis:       Pure Haskell implementation of the MurmurHash3 x86 algorithm
 description:    MurmurHash3 is a non-cryptographic hash function suitable for general
-                hash-based lookup. We provide the x86 version which closely follows
-                the following implementation:
+                hash-based lookup. This package provides the 32-bit x86 variant, which
+                closely follows the reference implementation:
                 <https://github.com/aappleby/smhasher/blob/master/src/MurmurHash3.cpp>
 category:       Data, Hash, Murmur
 stability:      stable
