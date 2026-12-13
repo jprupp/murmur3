@@ -3,7 +3,8 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
-and this project adheres to [Semantic Versioning](https://semver.org/).
+and this project adheres to the
+[Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
 The entries up to 1.0.6 were written in November 2026, from the git history
 and the tags of each release.
@@ -15,6 +16,14 @@ and the tags of each release.
 - `flake.nix`, for the tests and the documentation with Nix: the package,
   whose build runs the tests, and a development shell (`nix develop`), in
   which `haskell-dev --nix` runs Cabal without Hackage.
+- This changelog.
+- A README like those of the Haskoin packages: what the hash is for, its
+  design, examples that print the reference's hashes, its use in Bitcoin's
+  Bloom filters, what it is not, and how it is tested and developed.
+- Haddock like that of the Haskoin packages: a module header with the
+  purpose of the hash, its design and when not to use it, and examples on
+  `murmur3` that give the reference's hashes, Bitcoin's Bloom filter seeds
+  among them. The steps of the code say what each does.
 
 ### Changed
 
@@ -35,19 +44,11 @@ and the tags of each release.
   which no test used: it has no property, only the 14 fixed vectors of
   Bitcoin Core's `hash_tests.cpp`, which reach every length of the tail
   (0 to 3 bytes) and the constant 0xFBA4C795 of the Bloom filters of
-  BIP 37. There was no duplicate to remove.
-- CI builds and tests every change with Stack, against the C libraries of
-  Ubuntu and with Nix, and builds the Haddock documentation. It runs through
+  BIP 37.
+- CI builds and tests every change once, with Stack against the C libraries
+  of Ubuntu, and builds the Haddock documentation. It runs through
   the workflow that the Haskell packages of jprupp share in
   [jprupp/tools](https://github.com/jprupp/tools).
-- This changelog.
-- A README like those of the Haskoin packages: what the hash is for, its
-  design, examples that print the reference's hashes, its use in Bitcoin's
-  Bloom filters, what it is not, and how it is tested and developed.
-- Haddock like that of the Haskoin packages: a module header with the
-  purpose of the hash, its design and when not to use it, and examples on
-  `murmur3` that give the reference's hashes, Bitcoin's Bloom filter seeds
-  among them. The steps of the code say what each does.
 - The code and the tests are formatted with ormolu (`haskell-format`).
 - The description in `package.yaml` keeps its line breaks, so that the
   generated Cabal file has no line of 120 columns or more.
