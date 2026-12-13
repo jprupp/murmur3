@@ -12,8 +12,9 @@ and the tags of each release.
 
 ### Added
 
-- `flake.nix`, for the tests and the documentation with Nix: the outputs
-  `dev-tests`, `release-tests` and `docs` that `haskell-dev --nix` builds.
+- `flake.nix`, for the tests and the documentation with Nix: the package,
+  whose build runs the tests, and a development shell (`nix develop`), in
+  which `haskell-dev --nix` runs Cabal without Hackage.
 
 ### Changed
 - The test suite is an hspec suite named `spec` (`test/Spec.hs`), with the
