@@ -18,6 +18,8 @@ and the tags of each release.
 
 ### Changed
 
+- The boilerplate `Setup.hs` is gone (the build type is Simple), and `.gitignore`
+  lists only what this build produces.
 - `cereal` is a dependency of the library only, no longer of the test suite,
   which does not use it. The old Travis CI configuration is gone: CI runs on
   GitHub Actions.

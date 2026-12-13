@@ -13,7 +13,7 @@ change touches:
   release.
 - `CHANGELOG.md`: describe the change under the next version, in the
   [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
-- Haddock in `src`.
+- Haddock in `Data/Hash/Murmur.hs`.
 - Module headers and declaration comments: add Haddock for every new
   declaration, and fix comments that the change made wrong.
 
