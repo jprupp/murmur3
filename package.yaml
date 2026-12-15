@@ -14,6 +14,9 @@ category: Data, Hash, Murmur
 extra-source-files:
   - README.md
   - CHANGELOG.md
+ghc-options:
+  - -Wall
+  - -Wcompat
 dependencies:
   - base >= 4.6 && < 5
   - bytestring >= 0.10

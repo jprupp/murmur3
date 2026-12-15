@@ -33,6 +33,7 @@ library
       Data.Hash.Murmur
   other-modules:
       Paths_murmur3
+  ghc-options: -Wall -Wcompat
   build-depends:
       base >=4.6 && <5
     , bytestring >=0.10
@@ -46,6 +47,7 @@ test-suite spec
       Paths_murmur3
   hs-source-dirs:
       test
+  ghc-options: -Wall -Wcompat
   build-depends:
       base >=4.6 && <5
     , bytestring
