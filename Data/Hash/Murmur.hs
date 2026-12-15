@@ -71,7 +71,7 @@ import qualified Data.ByteString as BS
     length,
     replicate,
   )
-import Data.List (foldl')
+import qualified Data.List as List
 import Data.Serialize.Get
   ( getWord32le,
     runGet,
@@ -108,14 +108,14 @@ murmur3 nHashSeed bs =
     !nTail = BS.length bs `rem` 4
     -- The blocks, and the tail padded with zeros to a block of its own.
     -- Neither read can fail: there are exactly enough bytes for both.
-    Right blocks = runGet (replicateM nBlocks getWord32le) bs
+    blocks = either impossible id (runGet (replicateM nBlocks getWord32le) bs)
     bsTail = BS.drop (nBlocks * 4) bs `BS.append` BS.replicate (4 - nTail) 0
     -- Body: each block is mixed into the state, from the seed.
-    !h1 = foldl' mix nHashSeed blocks
+    !h1 = List.foldl' mix nHashSeed blocks
     -- Tail: its bytes are scrambled as a block is, and added to the state
     -- without the rotation and multiplication that a block gets. An empty
     -- tail is a block of zeros, which changes nothing.
-    Right !t1 = runGet getWord32le bsTail
+    !t1 = either impossible id (runGet getWord32le bsTail)
     !t2 = t1 * c1
     !t3 = t2 `rotateL` 15
     !t4 = t3 * c2
@@ -128,6 +128,7 @@ murmur3 nHashSeed bs =
     !h6 = h5 `xor` (h5 `shiftR` 13)
     !h7 = h6 * 0xc2b2ae35
     !h8 = h7 `xor` (h7 `shiftR` 16)
+    impossible e = error ("Data.Hash.Murmur.murmur3: unreachable read failure: " ++ e)
     -- How a block goes into the state: it is scrambled with two
     -- multiplications and a rotation, added, and the state is rotated and
     -- multiplied in turn.
