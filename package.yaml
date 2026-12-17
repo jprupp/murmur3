@@ -19,16 +19,16 @@ ghc-options:
   - -Wcompat
 dependencies:
   - base >= 4.6 && < 5
-  - bytestring >= 0.10
+  - bytestring >= 0.10 && < 0.13
 library:
   exposed-modules: Data.Hash.Murmur
   dependencies:
-    - cereal >= 0.5.1
+    - cereal >= 0.5.1 && < 0.6
 tests:
   spec:
     main: Spec.hs
     source-dirs: test
     dependencies:
       - murmur3
-      - bytestring
-      - hspec
+      - bytestring < 0.13
+      - hspec < 2.12
