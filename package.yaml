@@ -22,8 +22,6 @@ dependencies:
   - bytestring >= 0.10 && < 0.13
 library:
   exposed-modules: Data.Hash.Murmur
-  dependencies:
-    - cereal >= 0.5.1 && < 0.6
 tests:
   spec:
     main: Spec.hs
