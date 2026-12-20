@@ -9,6 +9,13 @@ and this project adheres to the
 The entries up to 1.0.6 were written in November 2026, from the git history
 and the tags of each release.
 
+## [Unreleased]
+
+### Changed
+
+- No longer depends on `cereal`: the blocks are read little-endian with `Data.Bits`.
+  The hashes are the same.
+
 ## [1.0.7] - 2026-12-15
 
 ### Added

@@ -58,24 +58,22 @@
 -- use SipHash or a cryptographic hash such as SHA-256.
 module Data.Hash.Murmur (murmur3) where
 
-import Control.Monad (replicateM)
 import Data.Bits
   ( rotateL,
+    shiftL,
     shiftR,
     xor,
+    (.|.),
   )
 import qualified Data.ByteString as BS
   ( ByteString,
     append,
     drop,
+    index,
     length,
     replicate,
   )
 import qualified Data.List as List
-import Data.Serialize.Get
-  ( getWord32le,
-    runGet,
-  )
 import Data.Word (Word32)
 
 -- | The MurmurHash3 x86_32 hash of some bytes with a seed, as the
@@ -107,15 +105,15 @@ murmur3 nHashSeed bs =
     !nBlocks = BS.length bs `quot` 4
     !nTail = BS.length bs `rem` 4
     -- The blocks, and the tail padded with zeros to a block of its own.
-    -- Neither read can fail: there are exactly enough bytes for both.
-    blocks = either impossible id (runGet (replicateM nBlocks getWord32le) bs)
+    -- Neither read can go past the end: there are exactly enough bytes for both.
+    blocks = [word32le bs (i * 4) | i <- [0 .. nBlocks - 1]]
     bsTail = BS.drop (nBlocks * 4) bs `BS.append` BS.replicate (4 - nTail) 0
     -- Body: each block is mixed into the state, from the seed.
     !h1 = List.foldl' mix nHashSeed blocks
     -- Tail: its bytes are scrambled as a block is, and added to the state
     -- without the rotation and multiplication that a block gets. An empty
     -- tail is a block of zeros, which changes nothing.
-    !t1 = either impossible id (runGet getWord32le bsTail)
+    !t1 = word32le bsTail 0
     !t2 = t1 * c1
     !t3 = t2 `rotateL` 15
     !t4 = t3 * c2
@@ -128,7 +126,6 @@ murmur3 nHashSeed bs =
     !h6 = h5 `xor` (h5 `shiftR` 13)
     !h7 = h6 * 0xc2b2ae35
     !h8 = h7 `xor` (h7 `shiftR` 16)
-    impossible e = error ("Data.Hash.Murmur.murmur3: unreachable read failure: " ++ e)
     -- How a block goes into the state: it is scrambled with two
     -- multiplications and a rotation, added, and the state is rotated and
     -- multiplied in turn.
@@ -143,3 +140,10 @@ murmur3 nHashSeed bs =
     -- The constants of the reference.
     c1 = 0xcc9e2d51
     c2 = 0x1b873593
+
+-- | The four bytes at an offset, read as a little-endian 'Word32'.
+word32le :: BS.ByteString -> Int -> Word32
+word32le bs i =
+  byte 0 .|. (byte 1 `shiftL` 8) .|. (byte 2 `shiftL` 16) .|. (byte 3 `shiftL` 24)
+  where
+    byte n = fromIntegral (BS.index bs (i + n))

@@ -24,7 +24,7 @@ dependencies:
   - murmur3 >= 1.0.6
 ```
 
-It has no C code, and depends only on `bytestring` and `cereal`.
+It has no C code, and depends only on `bytestring`.
 
 ## Use
 
