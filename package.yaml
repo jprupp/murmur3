@@ -1,5 +1,5 @@
 name: murmur3
-version: 1.0.7
+version: 1.0.8
 synopsis: Pure Haskell implementation of the MurmurHash3 x86 algorithm
 description: |
     MurmurHash3 is a non-cryptographic hash function suitable for general

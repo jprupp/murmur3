@@ -5,7 +5,7 @@ cabal-version: 1.12
 -- see: https://github.com/sol/hpack
 
 name:           murmur3
-version:        1.0.7
+version:        1.0.8
 synopsis:       Pure Haskell implementation of the MurmurHash3 x86 algorithm
 description:    MurmurHash3 is a non-cryptographic hash function suitable for general
                 hash-based lookup. This package provides the 32-bit x86 variant, which
