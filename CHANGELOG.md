@@ -9,7 +9,7 @@ and this project adheres to the
 The entries up to 1.0.6 were written in November 2026, from the git history
 and the tags of each release.
 
-## [Unreleased]
+## 1.0.8 (unreleased)
 
 ### Changed
 
