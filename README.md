@@ -84,22 +84,16 @@ table that a server fills from requests, use SipHash or SHA-256.
 
 ## Develop
 
-Nix is the everyday builder (`haskell-dev.toml` says so); Stack works
-too; tests run with `haskell-dev test` or Stack only.
+The `stack.yaml` and the Nix flake that build this package are in
+[jprupp/haskoin](https://github.com/jprupp/haskoin), which has every package of
+the project as a submodule, this one in `repos/murmur3`. In a clone of it:
 
 ```sh
-nix develop                    # a shell with GHC, the dependencies, cabal-install and hpack
-nix develop -c cabal haddock   # the Haddock pages
-nix build                      # the library, with its tests run in Nix's sandbox
-stack test                     # with Stack, on the snapshot of stack.yaml
+stack test murmur3                                       # build and test with Stack
+nix build '.?submodules=1#murmur3'                       # the library
+nix build '.?submodules=1#checks.x86_64-linux.murmur3'   # the same, with its tests run in Nix's sandbox
+nix develop '.?submodules=1#murmur3'                     # a shell with GHC and the dependencies
 ```
-
-`nix build` and `nix flake check` run the tests; to use the package from
-another flake, take `murmur3.packages.${system}.default` of
-`github:jprupp/murmur3`. Nix sees only files that git knows: `git add -N` a
-new file before building. The project's binary cache is
-`https://packages.haskoin.com/nix`; Nix uses it for a trusted user or with
-`--accept-flake-config`.
 
 The tests check the 14 vectors of Bitcoin Core's `hash_tests.cpp`: inputs of
 0 to 9 bytes, with several seeds, which reach every length of the tail.
@@ -107,6 +101,7 @@ The tests check the 14 vectors of Bitcoin Core's `hash_tests.cpp`: inputs of
 Tools from [jprupp/tools](https://github.com/jprupp/tools):
 
 ```sh
+haskell-dev test           # run the tests, with Cabal in that shell
 haskell-dev docs           # build the Haddock pages and check the comments
 haskell-format             # format every Haskell file with ormolu
 haskell-release --dry-run  # build, test and pack a release without publishing

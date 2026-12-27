@@ -16,6 +16,11 @@ and the tags of each release.
 - No longer depends on `cereal`: the blocks are read little-endian with `Data.Bits`.
   The hashes are the same.
 
+### Removed
+
+- `stack.yaml` and `flake.nix`: those of [jprupp/haskoin](https://github.com/jprupp/haskoin)
+  build the package.
+
 ## [1.0.7] - 2026-12-15
 
 ### Added
