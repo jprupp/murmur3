@@ -1,7 +1,6 @@
 # murmur3
 
 [![Hackage](https://img.shields.io/hackage/v/murmur3.svg)](https://hackage.haskell.org/package/murmur3)
-[![CI](https://github.com/jprupp/murmur3/actions/workflows/ci.yml/badge.svg)](https://github.com/jprupp/murmur3/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jprupp/murmur3/blob/master/LICENSE)
 
 MurmurHash3 in pure Haskell: the 32-bit x86 variant, giving the same hashes as
@@ -107,9 +106,8 @@ haskell-format             # format every Haskell file with ormolu
 haskell-release --dry-run  # build, test and pack a release without publishing
 ```
 
-CI builds and tests every change once with Stack against the libraries of
-Ubuntu, through the workflow shared by jprupp's Haskell packages. Pull
-requests are welcome.
+Run `haskell-dev test` and `haskell-dev docs` before you send a change: there is
+no CI on GitHub. Pull requests are welcome.
 
 ## License
 
