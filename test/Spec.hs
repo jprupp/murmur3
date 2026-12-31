@@ -10,9 +10,10 @@ import Test.Hspec
 type TestVector = (Word32, Word32, String)
 
 main :: IO ()
-main = hspec $
-  describe "MurmurHash3" $
-    mapM_ vectorSpec (zip [0 :: Int ..] testVectors)
+main =
+  hspec $
+    describe "MurmurHash3" $
+      mapM_ vectorSpec (zip [0 :: Int ..] testVectors)
 
 vectorSpec :: (Int, TestVector) -> Spec
 vectorSpec (i, (expected, seed, str)) =

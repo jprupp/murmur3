@@ -83,31 +83,11 @@ table that a server fills from requests, use SipHash or SHA-256.
 
 ## Develop
 
-The `stack.yaml` and the Nix flake that build this package are in
-[jprupp/haskoin](https://github.com/jprupp/haskoin), which has every package of
-the project as a submodule, this one in `repos/murmur3`. In a clone of it:
-
-```sh
-stack test murmur3                                       # build and test with Stack
-nix build '.?submodules=1#murmur3'                       # the library
-nix build '.?submodules=1#checks.x86_64-linux.murmur3'   # the same, with its tests run in Nix's sandbox
-nix develop '.?submodules=1#murmur3'                     # a shell with GHC and the dependencies
-```
+Follow the [Haskoin development guide](https://github.com/jprupp/haskoin/blob/master/DEVELOPMENT.md).
+In `repos/murmur3`, run `haskell-dev test`.
 
 The tests check the 14 vectors of Bitcoin Core's `hash_tests.cpp`: inputs of
 0 to 9 bytes, with several seeds, which reach every length of the tail.
-
-Tools from [jprupp/tools](https://github.com/jprupp/tools):
-
-```sh
-haskell-dev test           # run the tests, with Cabal in that shell
-haskell-dev docs           # build the Haddock pages and check the comments
-haskell-format             # format every Haskell file with ormolu
-haskell-release --dry-run  # build, test and pack a release without publishing
-```
-
-Run `haskell-dev test` and `haskell-dev docs` before you send a change: there is
-no CI on GitHub. Pull requests are welcome.
 
 ## License
 
