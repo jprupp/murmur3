@@ -20,7 +20,7 @@ Add it to the dependencies of your package:
 
 ```yaml
 dependencies:
-  - murmur3 >= 1.0.6
+  - murmur3 >= 1.0.8
 ```
 
 It has no C code, and depends only on `bytestring`.

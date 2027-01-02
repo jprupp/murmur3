@@ -9,7 +9,7 @@ and this project adheres to the
 The entries up to 1.0.6 were written in November 2026, from the git history
 and the tags of each release.
 
-## 1.0.8 (unreleased)
+## [1.0.8] - 2026-12-31
 
 ### Changed
 
@@ -99,6 +99,7 @@ and the tags of each release.
 - `murmur3`: MurmurHash3 x86_32 of a strict `ByteString` with a seed, as in
   the reference implementation of SMHasher.
 
+[1.0.8]: https://github.com/jprupp/murmur3/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/jprupp/murmur3/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/jprupp/murmur3/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/jprupp/murmur3/compare/v1.0.4...v1.0.5
